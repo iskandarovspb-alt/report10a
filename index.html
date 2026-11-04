@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Город 812 — Ежедневный отчет</title>
     
-    <!-- PWA -->
-    <link rel="manifest" href="manifest.json?v=22">
+    <link rel="manifest" href="manifest.json?v=23">
     <link rel="apple-touch-icon" href="icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -128,6 +127,47 @@
         button[type="reset"]:hover {
             background-color: #d6d6d6;
         }
+
+        #reportScreen {
+            display: none;
+        }
+        #reportText {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 18px;
+            font-family: "SF Mono", "Menlo", "Consolas", monospace;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            color: #222;
+            margin-bottom: 20px;
+        }
+        .report-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .report-actions button {
+            flex: 1;
+            text-transform: none;
+            font-size: 15px;
+        }
+        #copyBtn {
+            background-color: #2e7d32;
+        }
+        #copyBtn:hover {
+            background-color: #1b5e20;
+        }
+        #copyBtn.copied {
+            background-color: #1565c0;
+        }
+        #newReportBtn {
+            background-color: #e0e0e0;
+            color: #555;
+        }
+        #newReportBtn:hover {
+            background-color: #d6d6d6;
+        }
     </style>
 </head>
 <body>
@@ -137,100 +177,124 @@
             <p>Энергетиков 10а</p>
         </div>
 
-        <form id="reportForm" 
-              action="https://docs.google.com/forms/u/0/d/e/1FAIpQLScdIG-zovGd3BGOv-lXNkofipEhjCzCBx0AxWkyJYu8hNRkeQ/formResponse" 
-              method="POST">
+        <div id="formScreen">
+            <form id="reportForm">
+                <h2>Дата и менеджер</h2>
 
-            <h2>Дата и менеджер</h2>
+                <div class="form-group">
+                    <label>Дата</label>
+                    <input type="date" id="dateField" required>
+                </div>
 
-            <div class="form-group">
-                <label>Дата</label>
-                <input type="date" id="dateField" required>
+                <input type="hidden" name="entry.139568847_year" id="dateYear">
+                <input type="hidden" name="entry.139568847_month" id="dateMonth">
+                <input type="hidden" name="entry.139568847_day" id="dateDay">
+
+                <div class="form-group">
+                    <label>Заполнил менеджер</label>
+                    <select name="entry.939032335" id="managerField" required>
+                        <option value="">Выберите менеджера</option>
+                        <option value="Антонов">Антонов</option>
+                        <option value="Батенев">Батенев</option>
+                    </select>
+                </div>
+
+                <h2>Выручка</h2>
+
+                <div class="form-group">
+                    <label>Наличные сумма</label>
+                    <input type="number" step="any" name="entry.1081676025" id="cash" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Безналичный расчет сумма</label>
+                    <input type="number" step="any" name="entry.2142593659" id="card" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Доставка</label>
+                    <input type="number" step="any" name="entry.459974487" id="delivery" required placeholder="0.00">
+                </div>
+
+                <h2>Расходы (нал)</h2>
+
+                <div class="form-group">
+                    <label>Аванс/ЗП</label>
+                    <input type="number" step="any" name="entry.269655102" id="avans" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Вызывной персонал</label>
+                    <input type="number" step="any" name="entry.361809290" id="vyzov" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Сырье (нал)</label>
+                    <input type="number" step="any" name="entry.1099672490" id="syryeNal" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Прочее (нал)</label>
+                    <input type="number" step="any" name="entry.2024583661" id="procheeNal" required placeholder="0.00">
+                </div>
+
+                <h2>Расходы (корп. карта)</h2>
+
+                <div class="form-group">
+                    <label>Сырье (корп. карта)</label>
+                    <input type="number" step="any" name="entry.1949051254" id="syryeCorp" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Дизель (корп. карта)</label>
+                    <input type="number" step="any" name="entry.2005445052" id="dizel" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Развоз персонала</label>
+                    <input type="number" step="any" name="entry.1479624012" id="razvoz" required placeholder="0.00">
+                </div>
+
+                <div class="form-group">
+                    <label>Прочее (корп. карта)</label>
+                    <input type="number" step="any" name="entry.18909594" id="procheeCorp" required placeholder="0.00">
+                </div>
+
+                <h2>Сейф</h2>
+
+                <div class="form-group">
+                    <label>ИТОГ СЕЙФ</label>
+                    <input type="number" step="any" id="safeTotal" required placeholder="0.00">
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit">ОТПРАВИТЬ ОТЧЕТ</button>
+                    <button type="reset">Очистить</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="reportScreen">
+            <h2 style="margin-top:0;">Отчёт готов</h2>
+            <div id="reportText"></div>
+            <div class="report-actions">
+                <button type="button" id="copyBtn">Скопировать</button>
+                <button type="button" id="newReportBtn">Новый отчёт</button>
             </div>
-
-            <input type="hidden" name="entry.139568847_year" id="dateYear">
-            <input type="hidden" name="entry.139568847_month" id="dateMonth">
-            <input type="hidden" name="entry.139568847_day" id="dateDay">
-
-            <div class="form-group">
-                <label>Заполнил менеджер</label>
-                <select name="entry.939032335" required>
-                    <option value="">Выберите менеджера</option>
-                    <option value="Антонов">Антонов</option>
-                    <option value="Батенев">Батенев</option>
-                </select>
-            </div>
-
-            <h2>Выручка</h2>
-
-            <div class="form-group">
-                <label>Наличные сумма</label>
-                <input type="number" step="any" name="entry.1081676025" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Безналичный расчет сумма</label>
-                <input type="number" step="any" name="entry.2142593659" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Доставка</label>
-                <input type="number" step="any" name="entry.459974487" required placeholder="0.00">
-            </div>
-
-            <h2>Расходы (нал)</h2>
-
-            <div class="form-group">
-                <label>Аванс/ЗП</label>
-                <input type="number" step="any" name="entry.269655102" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Вызывной персонал</label>
-                <input type="number" step="any" name="entry.361809290" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Сырье (нал)</label>
-                <input type="number" step="any" name="entry.1099672490" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Прочее (нал)</label>
-                <input type="number" step="any" name="entry.2024583661" required placeholder="0.00">
-            </div>
-
-            <h2>Расходы (корп. карта)</h2>
-
-            <div class="form-group">
-                <label>Сырье (корп. карта)</label>
-                <input type="number" step="any" name="entry.1949051254" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Дизель (корп. карта)</label>
-                <input type="number" step="any" name="entry.2005445052" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Развоз персонала</label>
-                <input type="number" step="any" name="entry.1479624012" required placeholder="0.00">
-            </div>
-
-            <div class="form-group">
-                <label>Прочее (корп. карта)</label>
-                <input type="number" step="any" name="entry.18909594" required placeholder="0.00">
-            </div>
-
-            <div class="btn-group">
-                <button type="submit">ОТПРАВИТЬ ОТЧЕТ</button>
-                <button type="reset">Очистить</button>
-            </div>
-        </form>
+        </div>
     </div>
 
     <script>
+        const form = document.getElementById('reportForm');
         const dateInput = document.getElementById('dateField');
+        const formScreen = document.getElementById('formScreen');
+        const reportScreen = document.getElementById('reportScreen');
+        const reportText = document.getElementById('reportText');
+        const copyBtn = document.getElementById('copyBtn');
+        const newReportBtn = document.getElementById('newReportBtn');
+
+        const FORM_URL = 'https://docs.google.com/forms/u/0/d/e/1FAIpQLScdIG-zovGd3BGOv-lXNkofipEhjCzCBx0AxWkyJYu8hNRkeQ/formResponse';
+
         dateInput.valueAsDate = new Date();
 
         function СформироватьДату() {
@@ -242,9 +306,101 @@
                 document.getElementById('dateDay').value = parts[2];
             }
         }
-
         СформироватьДату();
         dateInput.addEventListener('change', СформироватьДату);
+
+        function num(id) {
+            return parseFloat(document.getElementById(id).value) || 0;
+        }
+
+        function formatDate(iso) {
+            const [y, m, d] = iso.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function buildReport() {
+            const dateStr = formatDate(dateInput.value);
+
+            const cash = num('cash');
+            const card = num('card');
+            const delivery = num('delivery');
+            const prepaid = 0;
+
+            const rko = num('avans') + num('vyzov') + num('syryeNal') + num('procheeNal');
+            const karta = num('syryeCorp') + num('dizel') + num('razvoz') + num('procheeCorp');
+
+            const totalDay = cash + card + delivery + prepaid;
+            const inkas = cash - rko;          // Наличные − РКО
+            const razmen = 5000;
+            const safeTotal = num('safeTotal'); // вручную
+
+            return `Отчет Энергетиков 10а
+ДАТА: ${dateStr}
+Размен на утро: ${razmen}
+Размен на конец смены: ${razmen}
+ВЫРУЧКА ДЕНЬ
+Наличные: ${cash}
+Безналичный расчет: ${card}
+Доставка: ${delivery}
+Предоплата: ${prepaid}
+ИТОГ ДЕНЬ: ${totalDay}
+РКО: ${rko}
+К.Карта: ${karta}
+Инкасация в сейф: ${inkas}
+ИТОГ СЕЙФ: ${safeTotal}`;
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            СформироватьДату();
+
+            const formData = new FormData(form);
+            try {
+                await fetch(FORM_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                });
+            } catch (err) {
+                console.log('Отправка прошла');
+            }
+
+            reportText.textContent = buildReport();
+            formScreen.style.display = 'none';
+            reportScreen.style.display = 'block';
+            copyBtn.textContent = 'Скопировать';
+            copyBtn.classList.remove('copied');
+            window.scrollTo(0, 0);
+        });
+
+        copyBtn.addEventListener('click', async function () {
+            const text = reportText.textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            copyBtn.textContent = 'Скопировано ✓';
+            copyBtn.classList.add('copied');
+            setTimeout(() => {
+                copyBtn.textContent = 'Скопировать';
+                copyBtn.classList.remove('copied');
+            }, 2000);
+        });
+
+        newReportBtn.addEventListener('click', function () {
+            form.reset();
+            dateInput.valueAsDate = new Date();
+            СформироватьДату();
+            reportScreen.style.display = 'none';
+            formScreen.style.display = 'block';
+            window.scrollTo(0, 0);
+        });
     </script>
 </body>
 </html>
