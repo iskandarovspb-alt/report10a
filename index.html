@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Город 812 — Ежедневный отчет</title>
     
-    <link rel="manifest" href="manifest.json?v=23">
+    <link rel="manifest" href="manifest.json?v=27">
     <link rel="apple-touch-icon" href="icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -128,9 +128,7 @@
             background-color: #d6d6d6;
         }
 
-        #reportScreen {
-            display: none;
-        }
+        #reportScreen { display: none; }
         #reportText {
             background: #f8f9fa;
             border: 1px solid #e0e0e0;
@@ -152,22 +150,11 @@
             text-transform: none;
             font-size: 15px;
         }
-        #copyBtn {
-            background-color: #2e7d32;
-        }
-        #copyBtn:hover {
-            background-color: #1b5e20;
-        }
-        #copyBtn.copied {
-            background-color: #1565c0;
-        }
-        #newReportBtn {
-            background-color: #e0e0e0;
-            color: #555;
-        }
-        #newReportBtn:hover {
-            background-color: #d6d6d6;
-        }
+        #copyBtn { background-color: #2e7d32; }
+        #copyBtn:hover { background-color: #1b5e20; }
+        #copyBtn.copied { background-color: #1565c0; }
+        #newReportBtn { background-color: #e0e0e0; color: #555; }
+        #newReportBtn:hover { background-color: #d6d6d6; }
     </style>
 </head>
 <body>
@@ -260,13 +247,6 @@
                     <input type="number" step="any" name="entry.18909594" id="procheeCorp" required placeholder="0.00">
                 </div>
 
-                <h2>Сейф</h2>
-
-                <div class="form-group">
-                    <label>ИТОГ СЕЙФ</label>
-                    <input type="number" step="any" id="safeTotal" required placeholder="0.00">
-                </div>
-
                 <div class="btn-group">
                     <button type="submit">ОТПРАВИТЬ ОТЧЕТ</button>
                     <button type="reset">Очистить</button>
@@ -294,6 +274,9 @@
         const newReportBtn = document.getElementById('newReportBtn');
 
         const FORM_URL = 'https://docs.google.com/forms/u/0/d/e/1FAIpQLScdIG-zovGd3BGOv-lXNkofipEhjCzCBx0AxWkyJYu8hNRkeQ/formResponse';
+        const SHEET_ID = '1A8RGm_yErTrI0-IYtKPk-q2WN7_FW61lebxvT3nu5EA';
+
+        let safeFromSheet = 0;
 
         dateInput.valueAsDate = new Date();
 
@@ -318,21 +301,102 @@
             return `${d}.${m}.${y}`;
         }
 
+        function round2(n) {
+            return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+        }
+
+        function parseRuNumber(str) {
+            if (str === null || str === undefined) return null;
+            if (typeof str === 'number') return str;
+            const cleaned = String(str).replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+            const n = parseFloat(cleaned);
+            return isNaN(n) ? null : n;
+        }
+
+        function loadSafeFromSheet() {
+            return new Promise(function (resolve) {
+                const cbName = 'safeCb_' + Date.now();
+                let script;
+
+                const timer = setTimeout(function () {
+                    cleanup();
+                    console.error('Таймаут загрузки сейфа');
+                    safeFromSheet = 0;
+                    resolve();
+                }, 12000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                    if (script && script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function (data) {
+                    try {
+                        if (data && data.status === 'ok' && data.table && data.table.rows) {
+                            for (let i = 0; i < data.table.rows.length; i++) {
+                                const cell = data.table.rows[i].c && data.table.rows[i].c[0];
+                                if (!cell) continue;
+
+                                if (typeof cell.v === 'number') {
+                                    safeFromSheet = round2(cell.v);
+                                    console.log('Сейф из A2:', safeFromSheet);
+                                    cleanup();
+                                    resolve();
+                                    return;
+                                }
+
+                                const parsed = parseRuNumber(cell.f || cell.v);
+                                if (parsed !== null) {
+                                    safeFromSheet = round2(parsed);
+                                    console.log('Сейф из A2:', safeFromSheet);
+                                    cleanup();
+                                    resolve();
+                                    return;
+                                }
+                            }
+                        }
+                        throw new Error('Число в A2 не найдено');
+                    } catch (err) {
+                        console.error('Ошибка разбора сейфа:', err, data);
+                        safeFromSheet = 0;
+                    }
+                    cleanup();
+                    resolve();
+                };
+
+                script = document.createElement('script');
+                script.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+                    '/gviz/tq?tqx=out:json;responseHandler:' + cbName +
+                    '&tq=' + encodeURIComponent('select A limit 5') +
+                    '&gid=0&headers=0&t=' + Date.now();
+                script.onerror = function () {
+                    console.error('Не удалось загрузить script Google Sheets');
+                    safeFromSheet = 0;
+                    cleanup();
+                    resolve();
+                };
+                document.head.appendChild(script);
+            });
+        }
+
+        loadSafeFromSheet();
+
         function buildReport() {
             const dateStr = formatDate(dateInput.value);
 
-            const cash = num('cash');
-            const card = num('card');
-            const delivery = num('delivery');
+            const cash = round2(num('cash'));
+            const card = round2(num('card'));
+            const delivery = round2(num('delivery'));
             const prepaid = 0;
 
-            const rko = num('avans') + num('vyzov') + num('syryeNal') + num('procheeNal');
-            const karta = num('syryeCorp') + num('dizel') + num('razvoz') + num('procheeCorp');
+            const rko = round2(num('avans') + num('vyzov') + num('syryeNal') + num('procheeNal'));
+            const karta = round2(num('syryeCorp') + num('dizel') + num('razvoz') + num('procheeCorp'));
 
-            const totalDay = cash + card + delivery + prepaid;
-            const inkas = cash - rko;          // Наличные − РКО
+            const totalDay = round2(cash + card + delivery + prepaid);
+            const inkas = round2(cash - rko);                    // Наличные − РКО
             const razmen = 5000;
-            const safeTotal = num('safeTotal'); // вручную
+            const safeTotal = round2(safeFromSheet + inkas);     // A2 + Инкасация
 
             return `Отчет Энергетиков 10а
 ДАТА: ${dateStr}
@@ -353,6 +417,8 @@
         form.addEventListener('submit', async function (e) {
             e.preventDefault();
             СформироватьДату();
+
+            await loadSafeFromSheet();
 
             const formData = new FormData(form);
             try {
@@ -397,6 +463,7 @@
             form.reset();
             dateInput.valueAsDate = new Date();
             СформироватьДату();
+            loadSafeFromSheet();
             reportScreen.style.display = 'none';
             formScreen.style.display = 'block';
             window.scrollTo(0, 0);
