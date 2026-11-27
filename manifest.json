@@ -1,34 +1,35 @@
 {
-  "name": "Город 812 — Ежедневный отчет",
-  "short_name": "Город 812",
+  "name": "Mammy — Ежедневный отчет",
+  "short_name": "Mammy",
   "description": "Ежедневный отчет Энергетиков 10а",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#ff5722",
-  "lang": "ru",
   "orientation": "portrait",
+  "background_color": "#f0f4f7",
+  "theme_color": "#6B1E2E",
+  "lang": "ru",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon.png",
+      "src": "logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon.png",
+      "src": "logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
