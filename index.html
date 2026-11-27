@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <title>Mammy — Ежедневный отчет</title>
 
-    <link rel="manifest" href="manifest.json?v=31">
+    <link rel="manifest" href="manifest.json?v=33">
     <link rel="apple-touch-icon" href="icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -54,6 +54,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            background: transparent;
         }
         .topbar-logo img {
             height: 36px;
@@ -61,6 +62,9 @@
             max-width: 180px;
             object-fit: contain;
             display: block;
+            background: transparent;
+            /* если в PNG чёрный фон — убираем визуально на белой шапке */
+            mix-blend-mode: multiply;
         }
         .menu-btn {
             background: var(--burgundy);
@@ -113,26 +117,28 @@
         .sidemenu.open { transform: translateX(0); }
 
         .sidemenu-header {
-            background: var(--burgundy);
-            color: var(--white);
+            background: var(--white);
+            border-bottom: 2px solid var(--burgundy);
             padding: 20px 18px;
             flex-shrink: 0;
             text-align: center;
         }
         .sidemenu-header img {
-            height: 32px;
+            height: 36px;
             width: auto;
-            max-width: 140px;
+            max-width: 160px;
             object-fit: contain;
-            filter: brightness(0) invert(1);
+            display: block;
+            margin: 0 auto;
+            background: transparent;
+            mix-blend-mode: multiply;
         }
         .sidemenu-header h2 {
-            margin: 8px 0 0;
+            margin: 10px 0 0;
             font-size: 13px;
             font-weight: 500;
-            opacity: 0.85;
             border: none;
-            color: var(--white);
+            color: var(--burgundy);
             padding: 0;
             text-transform: none;
             letter-spacing: 0;
@@ -217,6 +223,7 @@
             border: 1px solid var(--border);
             border-radius: 8px;
             font-size: 15px;
+            min-height: 44px;
         }
         .add-manager button {
             background: var(--burgundy);
@@ -271,14 +278,19 @@
             margin-bottom: 5px;
             color: #333;
         }
+
         input, select {
             width: 100%;
             padding: 12px;
             border: 1px solid var(--border);
             border-radius: 10px;
             font-size: 16px;
+            line-height: 1.25;
+            min-height: 48px;
             background: #fafbfc;
             transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+            appearance: none;
         }
         input:focus, select:focus {
             border-color: var(--burgundy);
@@ -286,9 +298,41 @@
             background: var(--white);
             box-shadow: 0 0 0 3px rgba(107,30,46,0.12);
         }
+
         input[type="date"] {
+            width: 100%;
+            min-height: 48px;
+            height: 48px;
+            padding: 12px;
             text-align: center;
             font-weight: 500;
+            font-size: 16px;
+            line-height: 1.25;
+            color: var(--black);
+            background: #fafbfc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            display: block;
+            box-sizing: border-box;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        input[type="date"]::-webkit-date-and-time-value {
+            text-align: center;
+            min-height: 1.2em;
+            line-height: 1.25;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            opacity: 0.55;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236B1E2E' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
         }
 
         .live-bar {
@@ -408,7 +452,7 @@
     </div>
     <div class="sidemenu-body">
         <div class="safe-card">
-            <div class="label">Актуальный сейф </div>
+            <div class="label">Актуальный сейф</div>
             <div class="value" id="menuSafe">—</div>
             <button type="button" class="refresh" id="refreshSafe">Обновить</button>
         </div>
@@ -519,7 +563,7 @@
         </div>
         <div class="report-actions">
             <button type="button" class="btn btn-copy" id="copyBtn">Скопировать отчёт</button>
-            <button type="button" class="btn btn-again" id="againBtn">Заполнить заново (нули в таблицу)</button>
+            <button type="button" class="btn btn-again" id="againBtn">Заполнить заново</button>
             <button type="button" class="btn btn-new" id="newReportBtn">Новый отчёт</button>
         </div>
     </div>
@@ -891,12 +935,12 @@ document.getElementById('copyBtn').onclick = async function () {
 
 document.getElementById('againBtn').onclick = async function () {
     this.disabled = true;
-    this.textContent = 'Отправка нулей…';
+    this.textContent = 'Сброс отчёта…';
     await submitToGoogle(collectFormValues(true));
     this.disabled = false;
     this.textContent = 'Заполнить заново';
     resetToForm();
-    toast('Отчет сброшен, можно заполнять');
+    toast('Отчёт сброшен');
 };
 
 document.getElementById('newReportBtn').onclick = () => resetToForm();
