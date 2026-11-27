@@ -1,4 +1,4 @@
-const CACHE = 'mammy-v31';
+const CACHE = 'mammy-v34';
 const ASSETS = [
   './',
   './index.html',
