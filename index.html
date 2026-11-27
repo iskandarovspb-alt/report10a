@@ -408,7 +408,7 @@
     </div>
     <div class="sidemenu-body">
         <div class="safe-card">
-            <div class="label">Актуальный сейф (A2)</div>
+            <div class="label">Актуальный сейф </div>
             <div class="value" id="menuSafe">—</div>
             <button type="button" class="refresh" id="refreshSafe">Обновить</button>
         </div>
@@ -894,9 +894,9 @@ document.getElementById('againBtn').onclick = async function () {
     this.textContent = 'Отправка нулей…';
     await submitToGoogle(collectFormValues(true));
     this.disabled = false;
-    this.textContent = 'Заполнить заново (нули в таблицу)';
+    this.textContent = 'Заполнить заново';
     resetToForm();
-    toast('Нули отправлены, можно заполнять');
+    toast('Отчет сброшен, можно заполнять');
 };
 
 document.getElementById('newReportBtn').onclick = () => resetToForm();
