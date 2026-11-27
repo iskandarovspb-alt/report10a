@@ -2,472 +2,930 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Город 812 — Ежедневный отчет</title>
-    
-    <link rel="manifest" href="manifest.json?v=27">
-    <link rel="apple-touch-icon" href="icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Mammy — Ежедневный отчет</title>
+
+    <link rel="manifest" href="manifest.json?v=31">
+    <link rel="apple-touch-icon" href="logo.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="theme-color" content="#ff5722">
-    
+    <meta name="theme-color" content="#6B1E2E">
+
     <style>
+        :root {
+            --burgundy: #6B1E2E;
+            --burgundy-dark: #4A1420;
+            --blue: #B8D4E8;
+            --blue-soft: #E8F2F8;
+            --white: #ffffff;
+            --black: #1a1a1a;
+            --gray: #666;
+            --border: #d0d7de;
+            --bg: #f0f4f7;
+        }
+
+        * { box-sizing: border-box; }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: #f4f6f9;
-            color: #333;
+            background: var(--bg);
+            color: var(--black);
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--white);
             display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-bottom: 2px solid var(--burgundy);
+        }
+        .topbar-logo {
+            flex: 1;
+            display: flex;
+            align-items: center;
             justify-content: center;
         }
-        .container {
-            max-width: 480px;
-            width: 100%;
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        .topbar-logo img {
+            height: 36px;
+            width: auto;
+            max-width: 180px;
+            object-fit: contain;
+            display: block;
         }
-        .header {
+        .menu-btn {
+            background: var(--burgundy);
+            border: none;
+            color: var(--white);
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .menu-btn:active { background: var(--burgundy-dark); }
+
+        /* ===== SIDE MENU ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+        .overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sidemenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: min(320px, 85vw);
+            height: 100%;
+            background: var(--white);
+            z-index: 100;
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 8px 0 32px rgba(0, 0, 0, 0.18);
+            will-change: transform;
+        }
+        .sidemenu.open { transform: translateX(0); }
+
+        .sidemenu-header {
+            background: var(--burgundy);
+            color: var(--white);
+            padding: 20px 18px;
+            flex-shrink: 0;
             text-align: center;
-            margin-bottom: 25px;
         }
-        .header h1 {
-            margin: 0;
-            font-size: 22px;
-            color: #1a1a1a;
+        .sidemenu-header img {
+            height: 32px;
+            width: auto;
+            max-width: 140px;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+        .sidemenu-header h2 {
+            margin: 8px 0 0;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0.85;
+            border: none;
+            color: var(--white);
+            padding: 0;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .sidemenu-body {
+            padding: 18px;
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .safe-card {
+            background: var(--blue-soft);
+            border: 1px solid var(--blue);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .safe-card .label {
+            font-size: 12px;
+            color: var(--gray);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
         }
-        .header p {
-            margin: 5px 0 0;
-            font-size: 14px;
-            color: #666;
+        .safe-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--burgundy);
+            margin-top: 4px;
+        }
+        .safe-card .refresh {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--burgundy);
+            background: none;
+            border: 1px solid var(--burgundy);
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--burgundy);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin: 0 0 10px;
+        }
+        .manager-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 12px;
+        }
+        .manager-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+        .manager-list button {
+            background: none;
+            border: none;
+            color: #c62828;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .add-manager {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .add-manager input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .add-manager button {
+            background: var(--burgundy);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .history-item {
+            background: var(--bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .history-item:active { border-color: var(--burgundy); }
+        .history-item .date { font-weight: 600; font-size: 14px; }
+        .history-item .meta { font-size: 12px; color: var(--gray); margin-top: 2px; }
+
+        /* ===== MAIN ===== */
+        .page {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
         }
         h2 {
-            font-size: 18px;
-            color: #ff5722;
-            margin: 25px 0 15px;
-            padding-bottom: 5px;
-            border-bottom: 2px solid #ffe0b2;
+            font-size: 15px;
+            color: var(--burgundy);
+            margin: 22px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--blue);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
-        h2:first-of-type {
-            margin-top: 0;
-        }
-        .form-group {
-            margin-bottom: 18px;
-        }
+        h2:first-of-type { margin-top: 0; }
+
+        .form-group { margin-bottom: 14px; }
         label {
             display: block;
             font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 6px;
-            color: #444;
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: #333;
         }
         input, select {
             width: 100%;
             padding: 12px;
-            border: 1px solid #ccd1d9;
-            border-radius: 8px;
-            box-sizing: border-box;
+            border: 1px solid var(--border);
+            border-radius: 10px;
             font-size: 16px;
-            background-color: #fdfdfd;
-            transition: all 0.2s;
+            background: #fafbfc;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
         input:focus, select:focus {
-            border-color: #ff5722;
+            border-color: var(--burgundy);
             outline: none;
-            background-color: #fff;
-            box-shadow: 0 0 0 3px rgba(255,87,34,0.1);
+            background: var(--white);
+            box-shadow: 0 0 0 3px rgba(107,30,46,0.12);
         }
         input[type="date"] {
-            width: 75%;
-            margin: 0 auto;
-            display: block;
             text-align: center;
-            font-size: 17px;
             font-weight: 500;
-            letter-spacing: 0.5px;
-            color: #1a1a1a;
-            padding: 12px 10px;
-            cursor: pointer;
-        }
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            opacity: 0.7;
-            cursor: pointer;
-            padding: 4px;
-        }
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            margin-top: 30px;
-        }
-        button {
-            flex: 2;
-            background-color: #ff5722;
-            color: white;
-            border: none;
-            padding: 15px;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background-color: #e64a19;
-        }
-        button[type="reset"] {
-            flex: 1;
-            background-color: #e0e0e0;
-            color: #555;
-        }
-        button[type="reset"]:hover {
-            background-color: #d6d6d6;
         }
 
-        #reportScreen { display: none; }
-        #reportText {
-            background: #f8f9fa;
-            border: 1px solid #e0e0e0;
+        .live-bar {
+            background: var(--blue-soft);
+            border: 1px solid var(--blue);
             border-radius: 12px;
-            padding: 18px;
-            font-family: "SF Mono", "Menlo", "Consolas", monospace;
-            font-size: 14px;
-            line-height: 1.55;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .live-bar span { color: var(--gray); }
+        .live-bar strong { color: var(--burgundy); float: right; }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+        .btn {
+            flex: 1;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .btn-primary {
+            background: var(--burgundy);
+            color: var(--white);
+            flex: 2;
+        }
+        .btn-primary:active { background: var(--burgundy-dark); }
+        .btn-ghost {
+            background: #eee;
+            color: var(--gray);
+        }
+
+        /* ===== REPORT ===== */
+        #reportScreen { display: none; }
+        .report-box {
+            background: var(--white);
+            border: 2px solid var(--burgundy);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .report-header {
+            background: var(--burgundy);
+            color: var(--white);
+            padding: 14px 16px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        #reportText {
+            padding: 16px;
+            font-family: "SF Mono", Menlo, Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
             white-space: pre-wrap;
-            color: #222;
-            margin-bottom: 20px;
+            color: var(--black);
+            background: var(--blue-soft);
         }
         .report-actions {
             display: flex;
-            gap: 12px;
+            flex-direction: column;
+            gap: 10px;
         }
-        .report-actions button {
-            flex: 1;
-            text-transform: none;
-            font-size: 15px;
+        .report-actions .btn { text-transform: none; font-size: 15px; }
+        .btn-copy { background: var(--burgundy); color: var(--white); }
+        .btn-copy.copied { background: #2e7d32; }
+        .btn-again { background: var(--blue); color: var(--black); }
+        .btn-new { background: #eee; color: var(--gray); }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--burgundy);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 200;
+            transition: transform 0.3s;
+            pointer-events: none;
         }
-        #copyBtn { background-color: #2e7d32; }
-        #copyBtn:hover { background-color: #1b5e20; }
-        #copyBtn.copied { background-color: #1565c0; }
-        #newReportBtn { background-color: #e0e0e0; color: #555; }
-        #newReportBtn:hover { background-color: #d6d6d6; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>ГОРОД 812</h1>
-            <p>Энергетиков 10а</p>
+
+<!-- TOP BAR -->
+<div class="topbar">
+    <button class="menu-btn" id="openMenu" aria-label="Меню">☰</button>
+    <div class="topbar-logo">
+        <img src="logo.png" alt="Mammy">
+    </div>
+    <div style="width:40px"></div>
+</div>
+
+<!-- OVERLAY + SIDE MENU -->
+<div class="overlay" id="overlay"></div>
+<aside class="sidemenu" id="sidemenu">
+    <div class="sidemenu-header">
+        <img src="logo.png" alt="Mammy">
+        <h2>Энергетиков 10а</h2>
+    </div>
+    <div class="sidemenu-body">
+        <div class="safe-card">
+            <div class="label">Актуальный сейф (A2)</div>
+            <div class="value" id="menuSafe">—</div>
+            <button type="button" class="refresh" id="refreshSafe">Обновить</button>
         </div>
 
-        <div id="formScreen">
-            <form id="reportForm">
-                <h2>Дата и менеджер</h2>
-
-                <div class="form-group">
-                    <label>Дата</label>
-                    <input type="date" id="dateField" required>
-                </div>
-
-                <input type="hidden" name="entry.139568847_year" id="dateYear">
-                <input type="hidden" name="entry.139568847_month" id="dateMonth">
-                <input type="hidden" name="entry.139568847_day" id="dateDay">
-
-                <div class="form-group">
-                    <label>Заполнил менеджер</label>
-                    <select name="entry.939032335" id="managerField" required>
-                        <option value="">Выберите менеджера</option>
-                        <option value="Антонов">Антонов</option>
-                        <option value="Батенев">Батенев</option>
-                    </select>
-                </div>
-
-                <h2>Выручка</h2>
-
-                <div class="form-group">
-                    <label>Наличные сумма</label>
-                    <input type="number" step="any" name="entry.1081676025" id="cash" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Безналичный расчет сумма</label>
-                    <input type="number" step="any" name="entry.2142593659" id="card" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Доставка</label>
-                    <input type="number" step="any" name="entry.459974487" id="delivery" required placeholder="0.00">
-                </div>
-
-                <h2>Расходы (нал)</h2>
-
-                <div class="form-group">
-                    <label>Аванс/ЗП</label>
-                    <input type="number" step="any" name="entry.269655102" id="avans" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Вызывной персонал</label>
-                    <input type="number" step="any" name="entry.361809290" id="vyzov" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Сырье (нал)</label>
-                    <input type="number" step="any" name="entry.1099672490" id="syryeNal" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Прочее (нал)</label>
-                    <input type="number" step="any" name="entry.2024583661" id="procheeNal" required placeholder="0.00">
-                </div>
-
-                <h2>Расходы (корп. карта)</h2>
-
-                <div class="form-group">
-                    <label>Сырье (корп. карта)</label>
-                    <input type="number" step="any" name="entry.1949051254" id="syryeCorp" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Дизель (корп. карта)</label>
-                    <input type="number" step="any" name="entry.2005445052" id="dizel" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Развоз персонала</label>
-                    <input type="number" step="any" name="entry.1479624012" id="razvoz" required placeholder="0.00">
-                </div>
-
-                <div class="form-group">
-                    <label>Прочее (корп. карта)</label>
-                    <input type="number" step="any" name="entry.18909594" id="procheeCorp" required placeholder="0.00">
-                </div>
-
-                <div class="btn-group">
-                    <button type="submit">ОТПРАВИТЬ ОТЧЕТ</button>
-                    <button type="reset">Очистить</button>
-                </div>
-            </form>
+        <div class="section-title">Менеджеры</div>
+        <ul class="manager-list" id="managerList"></ul>
+        <div class="add-manager">
+            <input type="text" id="newManager" placeholder="Новая фамилия">
+            <button type="button" id="addManagerBtn">+</button>
         </div>
 
-        <div id="reportScreen">
-            <h2 style="margin-top:0;">Отчёт готов</h2>
-            <div id="reportText"></div>
-            <div class="report-actions">
-                <button type="button" id="copyBtn">Скопировать</button>
-                <button type="button" id="newReportBtn">Новый отчёт</button>
+        <div class="section-title">История отчётов</div>
+        <div id="historyList"><div style="color:#999;font-size:13px">Пока пусто</div></div>
+    </div>
+</aside>
+
+<!-- FORM -->
+<div class="page" id="formScreen">
+    <div class="card">
+        <div class="live-bar" id="liveBar">
+            <div><span>РКО</span><strong id="liveRko">0</strong></div>
+            <div><span>К.Карта</span><strong id="liveKarta">0</strong></div>
+            <div><span>Итог день</span><strong id="liveDay">0</strong></div>
+            <div><span>Сейф</span><strong id="liveSafe">0</strong></div>
+        </div>
+
+        <form id="reportForm">
+            <h2>Дата и менеджер</h2>
+            <div class="form-group">
+                <label>Дата</label>
+                <input type="date" id="dateField" required>
             </div>
+            <input type="hidden" name="entry.139568847_year" id="dateYear">
+            <input type="hidden" name="entry.139568847_month" id="dateMonth">
+            <input type="hidden" name="entry.139568847_day" id="dateDay">
+
+            <div class="form-group">
+                <label>Заполнил менеджер</label>
+                <select name="entry.939032335" id="managerField" required>
+                    <option value="">Выберите менеджера</option>
+                </select>
+            </div>
+
+            <h2>Выручка</h2>
+            <div class="form-group">
+                <label>Наличные сумма</label>
+                <input type="number" step="any" name="entry.1081676025" id="cash" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Безналичный расчет сумма</label>
+                <input type="number" step="any" name="entry.2142593659" id="card" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Доставка</label>
+                <input type="number" step="any" name="entry.459974487" id="delivery" required placeholder="0,00">
+            </div>
+
+            <h2>Расходы (нал)</h2>
+            <div class="form-group">
+                <label>Аванс/ЗП</label>
+                <input type="number" step="any" name="entry.269655102" id="avans" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Вызывной персонал</label>
+                <input type="number" step="any" name="entry.361809290" id="vyzov" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Сырье (нал)</label>
+                <input type="number" step="any" name="entry.1099672490" id="syryeNal" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Прочее (нал)</label>
+                <input type="number" step="any" name="entry.2024583661" id="procheeNal" required placeholder="0,00">
+            </div>
+
+            <h2>Расходы (корп. карта)</h2>
+            <div class="form-group">
+                <label>Сырье (корп. карта)</label>
+                <input type="number" step="any" name="entry.1949051254" id="syryeCorp" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Дизель (корп. карта)</label>
+                <input type="number" step="any" name="entry.2005445052" id="dizel" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Развоз персонала</label>
+                <input type="number" step="any" name="entry.1479624012" id="razvoz" required placeholder="0,00">
+            </div>
+            <div class="form-group">
+                <label>Прочее (корп. карта)</label>
+                <input type="number" step="any" name="entry.18909594" id="procheeCorp" required placeholder="0,00">
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">Отправить отчёт</button>
+                <button type="button" class="btn btn-ghost" id="clearForm">Очистить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- REPORT -->
+<div class="page" id="reportScreen">
+    <div class="card">
+        <div class="report-box">
+            <div class="report-header">Отчёт готов</div>
+            <div id="reportText"></div>
+        </div>
+        <div class="report-actions">
+            <button type="button" class="btn btn-copy" id="copyBtn">Скопировать отчёт</button>
+            <button type="button" class="btn btn-again" id="againBtn">Заполнить заново (нули в таблицу)</button>
+            <button type="button" class="btn btn-new" id="newReportBtn">Новый отчёт</button>
         </div>
     </div>
+</div>
 
-    <script>
-        const form = document.getElementById('reportForm');
-        const dateInput = document.getElementById('dateField');
-        const formScreen = document.getElementById('formScreen');
-        const reportScreen = document.getElementById('reportScreen');
-        const reportText = document.getElementById('reportText');
-        const copyBtn = document.getElementById('copyBtn');
-        const newReportBtn = document.getElementById('newReportBtn');
+<div class="toast" id="toast"></div>
 
-        const FORM_URL = 'https://docs.google.com/forms/u/0/d/e/1FAIpQLScdIG-zovGd3BGOv-lXNkofipEhjCzCBx0AxWkyJYu8hNRkeQ/formResponse';
-        const SHEET_ID = '1A8RGm_yErTrI0-IYtKPk-q2WN7_FW61lebxvT3nu5EA';
+<script>
+const FORM_URL = 'https://docs.google.com/forms/u/0/d/e/1FAIpQLScdIG-zovGd3BGOv-lXNkofipEhjCzCBx0AxWkyJYu8hNRkeQ/formResponse';
+const SHEET_ID = '1A8RGm_yErTrI0-IYtKPk-q2WN7_FW61lebxvT3nu5EA';
+const DEFAULT_MANAGERS = ['Антонов', 'Батенев'];
+const NUMBER_FIELDS = [
+    'entry.1081676025', 'entry.2142593659', 'entry.459974487',
+    'entry.269655102', 'entry.361809290', 'entry.1099672490', 'entry.2024583661',
+    'entry.1949051254', 'entry.2005445052', 'entry.1479624012', 'entry.18909594'
+];
+const FIELD_IDS = ['cash','card','delivery','avans','vyzov','syryeNal','procheeNal','syryeCorp','dizel','razvoz','procheeCorp'];
 
-        let safeFromSheet = 0;
+let safeFromSheet = 0;
+let lastReportText = '';
 
-        dateInput.valueAsDate = new Date();
+const form = document.getElementById('reportForm');
+const dateInput = document.getElementById('dateField');
+const formScreen = document.getElementById('formScreen');
+const reportScreen = document.getElementById('reportScreen');
+const reportText = document.getElementById('reportText');
+const toastEl = document.getElementById('toast');
+const menu = document.getElementById('sidemenu');
+const overlay = document.getElementById('overlay');
 
-        function СформироватьДату() {
-            const val = dateInput.value;
-            if (val) {
-                const parts = val.split('-');
-                document.getElementById('dateYear').value = parts[0];
-                document.getElementById('dateMonth').value = parts[1];
-                document.getElementById('dateDay').value = parts[2];
-            }
+function num(id) { return parseFloat(document.getElementById(id).value) || 0; }
+function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function formatDate(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-');
+    return `${d}.${m}.${y}`;
+}
+function toComma(n) { return String(round2(n)).replace('.', ','); }
+function parseRuNumber(str) {
+    if (str === null || str === undefined) return null;
+    if (typeof str === 'number') return str;
+    const cleaned = String(str).replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? null : n;
+}
+function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+/* DATE */
+dateInput.valueAsDate = new Date();
+function fillDateParts() {
+    const val = dateInput.value;
+    if (val) {
+        const p = val.split('-');
+        document.getElementById('dateYear').value = p[0];
+        document.getElementById('dateMonth').value = p[1];
+        document.getElementById('dateDay').value = p[2];
+    }
+}
+fillDateParts();
+dateInput.addEventListener('change', () => { fillDateParts(); saveDraft(); });
+
+/* MANAGERS */
+function getManagers() {
+    try {
+        const s = localStorage.getItem('managers812');
+        return s ? JSON.parse(s) : [...DEFAULT_MANAGERS];
+    } catch { return [...DEFAULT_MANAGERS]; }
+}
+function saveManagers(list) {
+    localStorage.setItem('managers812', JSON.stringify(list));
+}
+function renderManagers() {
+    const list = getManagers();
+    const ul = document.getElementById('managerList');
+    const sel = document.getElementById('managerField');
+    const current = sel.value;
+    ul.innerHTML = '';
+    sel.innerHTML = '<option value="">Выберите менеджера</option>';
+    list.forEach((name, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${name}</span>`;
+        if (!DEFAULT_MANAGERS.includes(name)) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = '×';
+            del.onclick = () => {
+                saveManagers(getManagers().filter((_, idx) => idx !== i));
+                renderManagers();
+            };
+            li.appendChild(del);
         }
-        СформироватьДату();
-        dateInput.addEventListener('change', СформироватьДату);
+        ul.appendChild(li);
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+    });
+    if (list.includes(current)) sel.value = current;
+}
+document.getElementById('addManagerBtn').onclick = () => {
+    const input = document.getElementById('newManager');
+    const name = input.value.trim();
+    if (!name) return;
+    const list = getManagers();
+    if (list.includes(name)) { toast('Уже есть'); return; }
+    list.push(name);
+    saveManagers(list);
+    renderManagers();
+    input.value = '';
+    toast('Менеджер добавлен');
+};
+renderManagers();
 
-        function num(id) {
-            return parseFloat(document.getElementById(id).value) || 0;
+/* MENU */
+function openMenu() {
+    overlay.classList.add('open');
+    requestAnimationFrame(() => menu.classList.add('open'));
+}
+function closeMenu() {
+    menu.classList.remove('open');
+    overlay.classList.remove('open');
+}
+document.getElementById('openMenu').onclick = openMenu;
+overlay.onclick = closeMenu;
+
+let touchStartX = 0;
+menu.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+menu.addEventListener('touchend', (e) => {
+    if (e.changedTouches[0].screenX - touchStartX < -60) closeMenu();
+}, { passive: true });
+
+document.getElementById('refreshSafe').onclick = async () => {
+    await loadSafeFromSheet();
+    updateLive();
+    toast('Сейф обновлён');
+};
+
+/* SAFE */
+function loadSafeFromSheet() {
+    return new Promise(function (resolve) {
+        const cbName = 'safeCb_' + Date.now();
+        let script;
+        const timer = setTimeout(function () {
+            cleanup();
+            safeFromSheet = 0;
+            document.getElementById('menuSafe').textContent = '—';
+            resolve();
+        }, 12000);
+        function cleanup() {
+            clearTimeout(timer);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+            if (script && script.parentNode) script.parentNode.removeChild(script);
         }
-
-        function formatDate(iso) {
-            const [y, m, d] = iso.split('-');
-            return `${d}.${m}.${y}`;
-        }
-
-        function round2(n) {
-            return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-        }
-
-        function parseRuNumber(str) {
-            if (str === null || str === undefined) return null;
-            if (typeof str === 'number') return str;
-            const cleaned = String(str).replace(/\s/g, '').replace(',', '.').replace(/[^\d.-]/g, '');
-            const n = parseFloat(cleaned);
-            return isNaN(n) ? null : n;
-        }
-
-        function loadSafeFromSheet() {
-            return new Promise(function (resolve) {
-                const cbName = 'safeCb_' + Date.now();
-                let script;
-
-                const timer = setTimeout(function () {
-                    cleanup();
-                    console.error('Таймаут загрузки сейфа');
-                    safeFromSheet = 0;
-                    resolve();
-                }, 12000);
-
-                function cleanup() {
-                    clearTimeout(timer);
-                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-                    if (script && script.parentNode) script.parentNode.removeChild(script);
-                }
-
-                window[cbName] = function (data) {
-                    try {
-                        if (data && data.status === 'ok' && data.table && data.table.rows) {
-                            for (let i = 0; i < data.table.rows.length; i++) {
-                                const cell = data.table.rows[i].c && data.table.rows[i].c[0];
-                                if (!cell) continue;
-
-                                if (typeof cell.v === 'number') {
-                                    safeFromSheet = round2(cell.v);
-                                    console.log('Сейф из A2:', safeFromSheet);
-                                    cleanup();
-                                    resolve();
-                                    return;
-                                }
-
-                                const parsed = parseRuNumber(cell.f || cell.v);
-                                if (parsed !== null) {
-                                    safeFromSheet = round2(parsed);
-                                    console.log('Сейф из A2:', safeFromSheet);
-                                    cleanup();
-                                    resolve();
-                                    return;
-                                }
-                            }
-                        }
-                        throw new Error('Число в A2 не найдено');
-                    } catch (err) {
-                        console.error('Ошибка разбора сейфа:', err, data);
-                        safeFromSheet = 0;
-                    }
-                    cleanup();
-                    resolve();
-                };
-
-                script = document.createElement('script');
-                script.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
-                    '/gviz/tq?tqx=out:json;responseHandler:' + cbName +
-                    '&tq=' + encodeURIComponent('select A limit 5') +
-                    '&gid=0&headers=0&t=' + Date.now();
-                script.onerror = function () {
-                    console.error('Не удалось загрузить script Google Sheets');
-                    safeFromSheet = 0;
-                    cleanup();
-                    resolve();
-                };
-                document.head.appendChild(script);
-            });
-        }
-
-        loadSafeFromSheet();
-
-        function buildReport() {
-            const dateStr = formatDate(dateInput.value);
-
-            const cash = round2(num('cash'));
-            const card = round2(num('card'));
-            const delivery = round2(num('delivery'));
-            const prepaid = 0;
-
-            const rko = round2(num('avans') + num('vyzov') + num('syryeNal') + num('procheeNal'));
-            const karta = round2(num('syryeCorp') + num('dizel') + num('razvoz') + num('procheeCorp'));
-
-            const totalDay = round2(cash + card + delivery + prepaid);
-            const inkas = round2(cash - rko);                    // Наличные − РКО
-            const razmen = 5000;
-            const safeTotal = round2(safeFromSheet + inkas);     // A2 + Инкасация
-
-            return `Отчет Энергетиков 10а
-ДАТА: ${dateStr}
-Размен на утро: ${razmen}
-Размен на конец смены: ${razmen}
-ВЫРУЧКА ДЕНЬ
-Наличные: ${cash}
-Безналичный расчет: ${card}
-Доставка: ${delivery}
-Предоплата: ${prepaid}
-ИТОГ ДЕНЬ: ${totalDay}
-РКО: ${rko}
-К.Карта: ${karta}
-Инкасация в сейф: ${inkas}
-ИТОГ СЕЙФ: ${safeTotal}`;
-        }
-
-        form.addEventListener('submit', async function (e) {
-            e.preventDefault();
-            СформироватьДату();
-
-            await loadSafeFromSheet();
-
-            const formData = new FormData(form);
+        window[cbName] = function (data) {
             try {
-                await fetch(FORM_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    body: formData
-                });
-            } catch (err) {
-                console.log('Отправка прошла');
-            }
+                if (data && data.status === 'ok' && data.table && data.table.rows) {
+                    for (let i = 0; i < data.table.rows.length; i++) {
+                        const cell = data.table.rows[i].c && data.table.rows[i].c[0];
+                        if (!cell) continue;
+                        let val = typeof cell.v === 'number' ? cell.v : parseRuNumber(cell.f || cell.v);
+                        if (val !== null) {
+                            safeFromSheet = round2(val);
+                            document.getElementById('menuSafe').textContent = toComma(safeFromSheet);
+                            cleanup();
+                            resolve();
+                            return;
+                        }
+                    }
+                }
+            } catch (err) { console.error(err); }
+            safeFromSheet = 0;
+            document.getElementById('menuSafe').textContent = '—';
+            cleanup();
+            resolve();
+        };
+        script = document.createElement('script');
+        script.src = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+            '/gviz/tq?tqx=out:json;responseHandler:' + cbName +
+            '&tq=' + encodeURIComponent('select A limit 5') +
+            '&gid=0&headers=0&t=' + Date.now();
+        script.onerror = function () {
+            safeFromSheet = 0;
+            document.getElementById('menuSafe').textContent = '—';
+            cleanup();
+            resolve();
+        };
+        document.head.appendChild(script);
+    });
+}
+loadSafeFromSheet().then(updateLive);
 
-            reportText.textContent = buildReport();
+/* LIVE */
+function calc() {
+    const cash = num('cash'), card = num('card'), delivery = num('delivery');
+    const rko = num('avans') + num('vyzov') + num('syryeNal') + num('procheeNal');
+    const karta = num('syryeCorp') + num('dizel') + num('razvoz') + num('procheeCorp');
+    const day = cash + card + delivery;
+    const inkas = cash - rko;
+    const safe = safeFromSheet + inkas;
+    return {
+        cash: round2(cash), card: round2(card), delivery: round2(delivery),
+        rko: round2(rko), karta: round2(karta), day: round2(day),
+        inkas: round2(inkas), safe: round2(safe), prepaid: 0, razmen: 5000
+    };
+}
+function updateLive() {
+    const c = calc();
+    document.getElementById('liveRko').textContent = toComma(c.rko);
+    document.getElementById('liveKarta').textContent = toComma(c.karta);
+    document.getElementById('liveDay').textContent = toComma(c.day);
+    document.getElementById('liveSafe').textContent = toComma(c.safe);
+}
+FIELD_IDS.forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { updateLive(); saveDraft(); });
+});
+document.getElementById('managerField').addEventListener('change', saveDraft);
+
+/* DRAFT */
+function saveDraft() {
+    const data = { date: dateInput.value, manager: document.getElementById('managerField').value };
+    FIELD_IDS.forEach(id => data[id] = document.getElementById(id).value);
+    localStorage.setItem('draft812', JSON.stringify(data));
+}
+function loadDraft() {
+    try {
+        const raw = localStorage.getItem('draft812');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.date) dateInput.value = data.date;
+        fillDateParts();
+        FIELD_IDS.forEach(id => {
+            if (data[id] !== undefined) document.getElementById(id).value = data[id];
+        });
+        if (data.manager) {
+            const sel = document.getElementById('managerField');
+            if ([...sel.options].some(o => o.value === data.manager)) sel.value = data.manager;
+        }
+        updateLive();
+    } catch {}
+}
+function clearDraft() { localStorage.removeItem('draft812'); }
+loadDraft();
+
+/* HISTORY */
+function getHistory() {
+    try { return JSON.parse(localStorage.getItem('history812') || '[]'); }
+    catch { return []; }
+}
+function pushHistory(text, meta) {
+    const list = getHistory();
+    list.unshift({ text, meta, ts: Date.now() });
+    localStorage.setItem('history812', JSON.stringify(list.slice(0, 15)));
+    renderHistory();
+}
+function renderHistory() {
+    const list = getHistory();
+    const box = document.getElementById('historyList');
+    if (!list.length) {
+        box.innerHTML = '<div style="color:#999;font-size:13px">Пока пусто</div>';
+        return;
+    }
+    box.innerHTML = '';
+    list.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `<div class="date">${item.meta || 'Отчёт'}</div>
+            <div class="meta">${new Date(item.ts).toLocaleString('ru-RU')}</div>`;
+        div.onclick = () => {
+            lastReportText = item.text;
+            reportText.textContent = item.text;
             formScreen.style.display = 'none';
             reportScreen.style.display = 'block';
-            copyBtn.textContent = 'Скопировать';
-            copyBtn.classList.remove('copied');
+            closeMenu();
             window.scrollTo(0, 0);
-        });
+        };
+        box.appendChild(div);
+    });
+}
+renderHistory();
 
-        copyBtn.addEventListener('click', async function () {
-            const text = reportText.textContent;
-            try {
-                await navigator.clipboard.writeText(text);
-            } catch {
-                const ta = document.createElement('textarea');
-                ta.value = text;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-            }
-            copyBtn.textContent = 'Скопировано ✓';
-            copyBtn.classList.add('copied');
-            setTimeout(() => {
-                copyBtn.textContent = 'Скопировать';
-                copyBtn.classList.remove('copied');
-            }, 2000);
-        });
+/* REPORT */
+function buildReport() {
+    const c = calc();
+    const dateStr = formatDate(dateInput.value);
+    return `Отчет Mammy
+ДАТА: ${dateStr}
+Размен на утро: ${c.razmen}
+Размен на конец смены: ${c.razmen}
+ВЫРУЧКА ДЕНЬ
+Наличные: ${toComma(c.cash)}
+Безналичный расчет: ${toComma(c.card)}
+Доставка: ${toComma(c.delivery)}
+Предоплата: ${toComma(c.prepaid)}
+ИТОГ ДЕНЬ: ${toComma(c.day)}
+РКО: ${toComma(c.rko)}
+К.Карта: ${toComma(c.karta)}
+Инкасация в сейф: ${toComma(c.inkas)}
+ИТОГ СЕЙФ: ${toComma(c.safe)}`;
+}
 
-        newReportBtn.addEventListener('click', function () {
-            form.reset();
-            dateInput.valueAsDate = new Date();
-            СформироватьДату();
-            loadSafeFromSheet();
-            reportScreen.style.display = 'none';
-            formScreen.style.display = 'block';
-            window.scrollTo(0, 0);
-        });
-    </script>
+async function submitToGoogle(valuesMap) {
+    const fd = new FormData();
+    Object.keys(valuesMap).forEach(k => fd.append(k, valuesMap[k]));
+    try {
+        await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: fd });
+    } catch (e) {}
+}
+
+function collectFormValues(asZero) {
+    fillDateParts();
+    const map = {
+        'entry.139568847_year': document.getElementById('dateYear').value,
+        'entry.139568847_month': document.getElementById('dateMonth').value,
+        'entry.139568847_day': document.getElementById('dateDay').value,
+        'entry.939032335': document.getElementById('managerField').value || 'Антонов'
+    };
+    NUMBER_FIELDS.forEach(name => {
+        const el = form.querySelector(`[name="${name}"]`);
+        const v = asZero ? 0 : (parseFloat(el && el.value) || 0);
+        map[name] = toComma(v);
+    });
+    return map;
+}
+
+form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    fillDateParts();
+    await loadSafeFromSheet();
+    updateLive();
+
+    await submitToGoogle(collectFormValues(false));
+
+    lastReportText = buildReport();
+    reportText.textContent = lastReportText;
+    pushHistory(lastReportText, formatDate(dateInput.value) + ' · ' + (document.getElementById('managerField').value || ''));
+    clearDraft();
+
+    formScreen.style.display = 'none';
+    reportScreen.style.display = 'block';
+    window.scrollTo(0, 0);
+    toast('Отчёт отправлен');
+});
+
+document.getElementById('copyBtn').onclick = async function () {
+    const text = reportText.textContent;
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+    }
+    this.textContent = 'Скопировано ✓';
+    this.classList.add('copied');
+    setTimeout(() => {
+        this.textContent = 'Скопировать отчёт';
+        this.classList.remove('copied');
+    }, 2000);
+};
+
+document.getElementById('againBtn').onclick = async function () {
+    this.disabled = true;
+    this.textContent = 'Отправка нулей…';
+    await submitToGoogle(collectFormValues(true));
+    this.disabled = false;
+    this.textContent = 'Заполнить заново (нули в таблицу)';
+    resetToForm();
+    toast('Нули отправлены, можно заполнять');
+};
+
+document.getElementById('newReportBtn').onclick = () => resetToForm();
+
+document.getElementById('clearForm').onclick = () => {
+    form.reset();
+    dateInput.valueAsDate = new Date();
+    fillDateParts();
+    clearDraft();
+    updateLive();
+};
+
+function resetToForm() {
+    form.reset();
+    dateInput.valueAsDate = new Date();
+    fillDateParts();
+    clearDraft();
+    loadSafeFromSheet().then(updateLive);
+    reportScreen.style.display = 'none';
+    formScreen.style.display = 'block';
+    window.scrollTo(0, 0);
+}
+
+/* PWA */
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
+</script>
 </body>
 </html>
