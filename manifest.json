@@ -1,6 +1,6 @@
 {
   "name": "Mammy — Ежедневный отчет",
-  "short_name": "Mammy",
+  "short_name": "Отчет",
   "description": "Ежедневный отчет Энергетиков 10а",
   "start_url": "./",
   "scope": "./",
